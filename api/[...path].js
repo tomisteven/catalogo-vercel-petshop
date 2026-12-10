@@ -47,7 +47,14 @@ export default async function handler(req, res) {
 
   try {
     if (parts[0] === "health") {
-      return send(res, 200, { ok: true, storage: storageKind(), authRequired: authRequired() });
+      return send(res, 200, {
+        ok: true,
+        storage: storageKind(),
+        authRequired: authRequired(),
+        vercel: Boolean(process.env.VERCEL),
+        blobStoreId: Boolean(process.env.BLOB_STORE_ID),
+        blobToken: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
+      });
     }
     if (parts[0] === "login" && method === "POST") {
       const result = doLogin(req, res, body.pin);

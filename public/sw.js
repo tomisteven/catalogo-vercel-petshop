@@ -1,4 +1,4 @@
-const CACHE = "poroto-v1";
+const CACHE = "poroto-v2";
 const SHELL = ["/", "/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
@@ -25,14 +25,15 @@ self.addEventListener("fetch", (event) => {
   }
 
   if (req.destination === "image" || req.destination === "font" || url.pathname.startsWith("/assets/")) {
-    event.respondWith(
-      caches.match(req).then((cached) => {
-        const network = fetch(req).then((res) => {
-          if (res.ok) caches.open(CACHE).then((c) => c.put(req, res.clone()));
-          return res;
-        }).catch(() => cached);
-        return cached || network;
-      })
-    );
+    event.respondWith((async () => {
+      const cached = await caches.match(req);
+      if (cached) return cached;
+      const res = await fetch(req);
+      if (res.ok) {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+      }
+      return res;
+    })());
   }
 });

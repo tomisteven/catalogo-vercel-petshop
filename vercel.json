@@ -1,8 +1,11 @@
 {
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "routes": [
-    { "handle": "filesystem" },
-    { "src": "/.*", "dest": "/index.html" }
+  "rewrites": [
+    { "source": "/orders", "destination": "/index.html" },
+    { "source": "/orders/:path*", "destination": "/index.html" },
+    { "source": "/pdf", "destination": "/index.html" },
+    { "source": "/settings", "destination": "/index.html" },
+    { "source": "/imprimir", "destination": "/index.html" }
   ]
 }

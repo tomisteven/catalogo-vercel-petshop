@@ -1,22 +1,23 @@
 {
   "name": "poroto-mayorista",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
-    "dev": "concurrently -k \"npm:dev:server\" \"npm:dev:client\"",
-    "dev:server": "node --watch server/index.js",
-    "dev:client": "vite --host",
+    "dev": "concurrently -k \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "node --watch dev/vercel-server.js",
+    "dev:web": "vite --host",
     "build": "vite build",
-    "start": "node server/index.js",
+    "start": "node dev/vercel-server.js",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "better-sqlite3": "^11.8.1",
+    "@vercel/blob": "^2.9.0",
     "express": "^4.21.2",
     "lucide-react": "^0.468.0",
-    "multer": "^2.5.0",
-    "puppeteer-core": "^23.11.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.28.1"

@@ -684,3 +684,52 @@ img { max-width: 100%; }
   .notes, .add-more { max-width: 860px; }
   .order-head { max-width: 860px; }
 }
+
+/* ---------- splash / login ---------- */
+.app-splash {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.login-page {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background:
+    radial-gradient(700px 400px at 100% 0%, rgba(245, 147, 76, 0.12), transparent 60%),
+    var(--bg);
+}
+.login-card {
+  width: 100%;
+  max-width: 380px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 26px 22px;
+  box-shadow: var(--shadow);
+}
+.login-card .logo { margin-bottom: 18px; }
+.login-icon {
+  width: 48px; height: 48px; border-radius: 14px;
+  background: var(--orange-soft); color: var(--orange-deep);
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 14px;
+}
+.login-card h1 { font-family: "Baloo 2"; font-size: 25px; line-height: 1.05; margin-bottom: 8px; }
+.login-card > p { font-size: 11px; color: var(--muted); line-height: 1.6; margin-bottom: 18px; }
+.login-foot { text-align: center; margin-top: 18px; font-size: 8.5px; letter-spacing: .18em; color: var(--muted); text-transform: uppercase; }
+
+/* ---------- steps ---------- */
+.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.steps li { display: flex; gap: 10px; align-items: flex-start; font-size: 11px; line-height: 1.55; color: var(--ink-2); }
+.steps li > span {
+  flex: none; width: 22px; height: 22px; border-radius: 8px;
+  background: var(--orange-soft); color: var(--orange-deep);
+  font-family: "Baloo 2"; font-weight: 700; font-size: 11px;
+  display: flex; align-items: center; justify-content: center; margin-top: 1px;
+}
+.steps li > div { flex: 1; }
+.steps li strong { font-weight: 600; }

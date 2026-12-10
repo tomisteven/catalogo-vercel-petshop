@@ -4,7 +4,7 @@ import { ConfirmDialog, Modal, Spinner, Switch, useToast } from "./ui";
 import { api } from "../api";
 import type { Category, Product } from "../types";
 import { parsePriceToCents, priceInputValue } from "../lib";
-import { compressImage } from "../image";
+import { compressImage, fileToBase64 } from "../image";
 import { OrderPicker } from "./OrderPicker";
 
 export function ProductSheet({ open, product, categories, onClose, onSaved, onDeleted }: {
@@ -62,6 +62,8 @@ export function ProductSheet({ open, product, categories, onClose, onSaved, onDe
     setSaving(true);
     try {
       const priceCents = parsePriceToCents(price);
+      const imageBase64 = file ? await fileToBase64(file) : undefined;
+      const imageType = file?.type || "image/jpeg";
       if (product) {
         let updated = await api.updateProduct(product.id, {
           name: name.trim(),
@@ -70,18 +72,18 @@ export function ProductSheet({ open, product, categories, onClose, onSaved, onDe
           priceCents,
           inStock,
         });
-        if (file) updated = await api.uploadProductImage(product.id, file);
+        if (imageBase64) updated = await api.uploadProductImage(product.id, { imageBase64, imageType });
         onSaved(updated);
         push("Producto actualizado");
       } else {
-        const fd = new FormData();
-        fd.append("name", name.trim());
-        if (code.trim()) fd.append("code", code.trim());
-        fd.append("categoryId", String(categoryId));
-        fd.append("priceCents", priceCents == null ? "" : String(priceCents));
-        fd.append("inStock", String(inStock));
-        if (file) fd.append("image", file);
-        const created = await api.createProduct(fd);
+        const created = await api.createProduct({
+          name: name.trim(),
+          code: code.trim() || undefined,
+          categoryId,
+          priceCents,
+          inStock,
+          ...(imageBase64 ? { imageBase64, imageType } : {}),
+        });
         onSaved(created);
         push("Producto creado");
       }

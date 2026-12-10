@@ -1,11 +1,19 @@
-import type { Bootstrap, Order, OrderStatus, OrderSummary, PdfFile, Product, Settings } from "./types";
+import type { Bootstrap, Order, OrderStatus, OrderSummary, Product, Settings } from "./types";
 
 export const API_BASE = (import.meta.env.VITE_API_BASE || "").replace(/\/$/, "");
 
+export class ApiError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
-  const header = init?.body instanceof FormData ? undefined : { "Content-Type": "application/json" };
   const res = await fetch(`${API_BASE}${url}`, {
-    headers: header,
+    headers: { "Content-Type": "application/json" },
     ...init,
   });
   if (!res.ok) {
@@ -14,7 +22,7 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
       const data = await res.json();
       if (data?.error) message = data.error;
     } catch { /* ignore */ }
-    throw new Error(message);
+    throw new ApiError(message, res.status);
   }
   if (res.status === 204) return undefined as T;
   return res.json() as Promise<T>;
@@ -23,17 +31,24 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
 export const api = {
   bootstrap: () => request<Bootstrap>("/api/bootstrap"),
 
+  login: (pin: string) => request<{ ok: true }>("/api/login", { method: "POST", body: JSON.stringify({ pin }) }),
+  logout: () => request<{ ok: true }>("/api/logout", { method: "POST" }),
+
   updateProduct: (id: number, patch: Partial<Pick<Product, "name" | "code" | "priceCents" | "inStock" | "categoryId">>) =>
     request<Product>(`/api/products/${id}`, { method: "PATCH", body: JSON.stringify(patch) }),
 
-  createProduct: (data: FormData) =>
-    request<Product>("/api/products", { method: "POST", body: data }),
+  createProduct: (data: {
+    name: string;
+    code?: string;
+    categoryId: number;
+    priceCents: number | null;
+    inStock: boolean;
+    imageBase64?: string;
+    imageType?: string;
+  }) => request<Product>("/api/products", { method: "POST", body: JSON.stringify(data) }),
 
-  uploadProductImage: (id: number, file: File) => {
-    const data = new FormData();
-    data.append("image", file);
-    return request<Product>(`/api/products/${id}/image`, { method: "POST", body: data });
-  },
+  uploadProductImage: (id: number, data: { imageBase64: string; imageType: string }) =>
+    request<Product>(`/api/products/${id}/image`, { method: "POST", body: JSON.stringify(data) }),
 
   deleteProduct: (id: number) =>
     request<{ ok: true }>(`/api/products/${id}`, { method: "DELETE" }),
@@ -62,12 +77,4 @@ export const api = {
 
   updateSettings: (patch: Partial<Settings>) =>
     request<Settings>("/api/settings", { method: "PATCH", body: JSON.stringify(patch) }),
-
-  generatePdf: (includeOutOfStock: boolean) =>
-    request<{ url: string; name: string }>("/api/pdf", {
-      method: "POST",
-      body: JSON.stringify({ includeOutOfStock }),
-    }),
-
-  pdfs: () => request<PdfFile[]>("/api/pdfs"),
 };

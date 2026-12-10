@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { api } from "./api";
+import { api, ApiError } from "./api";
 import type { Category, Product, Settings } from "./types";
 
 type DataCtx = {
@@ -8,7 +8,10 @@ type DataCtx = {
   settings: Settings;
   loading: boolean;
   error: string;
+  authRequired: boolean;
   refresh: () => Promise<void>;
+  login: (pin: string) => Promise<void>;
+  logout: () => Promise<void>;
   upsertProduct: (p: Product) => void;
   removeProduct: (id: number) => void;
   setSettings: (s: Settings) => void;
@@ -32,22 +35,41 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [authRequired, setAuthRequired] = useState(false);
 
   const refresh = useCallback(async () => {
     try {
       setError("");
+      setLoading(true);
       const data = await api.bootstrap();
       setProducts(data.products);
       setCategories(data.categories);
       setSettings(data.settings);
+      setAuthRequired(false);
     } catch (e: any) {
-      setError(e.message || "No se pudo cargar el catálogo");
+      if (e instanceof ApiError && e.status === 401) {
+        setAuthRequired(true);
+      } else {
+        setError(e.message || "No se pudo cargar el catálogo");
+      }
     } finally {
       setLoading(false);
     }
   }, []);
 
   useEffect(() => { refresh(); }, [refresh]);
+
+  const login = useCallback(async (pin: string) => {
+    await api.login(pin);
+    await refresh();
+  }, [refresh]);
+
+  const logout = useCallback(async () => {
+    try { await api.logout(); } catch { /* ignore */ }
+    setProducts([]);
+    setCategories([]);
+    setAuthRequired(true);
+  }, []);
 
   const upsertProduct = useCallback((p: Product) => {
     setProducts((list) => {
@@ -64,8 +86,9 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const value = useMemo(() => ({
-    products, categories, settings, loading, error, refresh, upsertProduct, removeProduct, setSettings,
-  }), [products, categories, settings, loading, error, refresh, upsertProduct, removeProduct]);
+    products, categories, settings, loading, error, authRequired, refresh, login, logout,
+    upsertProduct, removeProduct, setSettings,
+  }), [products, categories, settings, loading, error, authRequired, refresh, login, logout, upsertProduct, removeProduct]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

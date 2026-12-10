@@ -1,3 +1,13 @@
+export async function fileToBase64(file: File): Promise<string> {
+  const dataUrl = await new Promise<string>((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onload = () => resolve(String(fr.result));
+    fr.onerror = () => reject(new Error("No se pudo leer la imagen"));
+    fr.readAsDataURL(file);
+  });
+  return dataUrl.split(",")[1] || "";
+}
+
 export async function compressImage(file: File, maxSize = 1200, quality = 0.86): Promise<File> {
   const dataUrl = await new Promise<string>((resolve, reject) => {
     const fr = new FileReader();

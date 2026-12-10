@@ -14,4 +14,8 @@ test_*.js
 test_*.mjs
 patch_*.py
 patch_*.mjs
-prepare_seed.py
+print_test.pdf
+printpdf_*.png
+print_screen.png
+vercel_auth_catalog.png
+*.err

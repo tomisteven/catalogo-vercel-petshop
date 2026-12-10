@@ -1,13 +1,15 @@
 import { useEffect } from "react";
-import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
+import { BrowserRouter, Link, NavLink, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { ClipboardList, FileText, Package, Settings } from "lucide-react";
-import { DataProvider } from "./context";
-import { Logo, ToastProvider } from "./components/ui";
+import { DataProvider, useData } from "./context";
+import { Logo, Spinner, ToastProvider } from "./components/ui";
 import { CatalogPage } from "./pages/CatalogPage";
 import { OrdersPage } from "./pages/OrdersPage";
 import { OrderDetailPage } from "./pages/OrderDetailPage";
 import { PdfPage } from "./pages/PdfPage";
 import { SettingsPage } from "./pages/SettingsPage";
+import { PrintCatalogPage } from "./pages/PrintCatalogPage";
+import { LoginPage } from "./pages/LoginPage";
 
 const NAV = [
   { to: "/", label: "Catálogo", icon: Package, end: true },
@@ -40,14 +42,7 @@ function Layout() {
       </header>
 
       <main className="app-main">
-        <Routes>
-          <Route path="/" element={<CatalogPage />} />
-          <Route path="/orders" element={<OrdersPage />} />
-          <Route path="/orders/:id" element={<OrderDetailPage />} />
-          <Route path="/pdf" element={<PdfPage />} />
-          <Route path="/settings" element={<SettingsPage />} />
-          <Route path="*" element={<CatalogPage />} />
-        </Routes>
+        <Outlet />
       </main>
 
       <nav className="bottom-nav" aria-label="Principal">
@@ -62,13 +57,36 @@ function Layout() {
   );
 }
 
+function AppRoutes() {
+  const { authRequired, loading } = useData();
+  if (loading) {
+    return <div className="app-splash"><Spinner size={28} /></div>;
+  }
+  if (authRequired) return <LoginPage />;
+  return (
+    <>
+      <ScrollToTop />
+      <Routes>
+        <Route path="/imprimir" element={<PrintCatalogPage />} />
+        <Route element={<Layout />}>
+          <Route path="/" element={<CatalogPage />} />
+          <Route path="/orders" element={<OrdersPage />} />
+          <Route path="/orders/:id" element={<OrderDetailPage />} />
+          <Route path="/pdf" element={<PdfPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
+          <Route path="*" element={<CatalogPage />} />
+        </Route>
+      </Routes>
+    </>
+  );
+}
+
 export default function App() {
   return (
     <BrowserRouter>
       <ToastProvider>
         <DataProvider>
-          <ScrollToTop />
-          <Layout />
+          <AppRoutes />
         </DataProvider>
       </ToastProvider>
     </BrowserRouter>

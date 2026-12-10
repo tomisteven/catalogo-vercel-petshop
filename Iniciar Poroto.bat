@@ -9,5 +9,5 @@ if not exist dist (
   echo Compilando la app...
   call npm run build
 )
-start "" cmd /c "timeout /t 2 >nul & start http://localhost:3001"
-node server/index.js
+start "" cmd /c "timeout /t 2 >nul & start http://localhost:3100"
+node dev/vercel-server.js

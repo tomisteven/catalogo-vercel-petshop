@@ -4,6 +4,7 @@ import { useData } from "../context";
 
 export function PdfPage() {
   const { settings, products } = useData();
+  const printable = products.filter((p) => p.image).length;
   return (
     <div className="page">
       <div className="page-head">
@@ -21,7 +22,7 @@ export function PdfPage() {
           <h2>Catálogo {settings.edition}</h2>
           <p>
             Incluye portada, índice, categorías, fotos, precios, stock y contactos.
-            Usa {products.length} productos con foto y se imprime en A4.
+            Usa {printable} productos con foto y se imprime en A4.
           </p>
         </div>
       </section>

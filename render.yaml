@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: poroto-mayorista-api
+    runtime: docker
+    plan: starter
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATA_DIR
+        value: /app/server/data
+      - key: CORS_ORIGIN
+        sync: false
+      - key: PUBLIC_BASE_URL
+        sync: false
+    disk:
+      name: poroto-data
+      mountPath: /app/server/data
+      sizeGB: 1

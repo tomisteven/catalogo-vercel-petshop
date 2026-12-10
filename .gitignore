@@ -1,0 +1,17 @@
+node_modules
+dist
+server/data
+public/pdfs
+public/uploads
+screens
+capturas
+*.log
+server.err
+.env
+_trabajo
+_vista_previa
+test_*.js
+test_*.mjs
+patch_*.py
+patch_*.mjs
+prepare_seed.py

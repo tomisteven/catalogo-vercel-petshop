@@ -58,7 +58,12 @@ npm run dev
 
 ### 1. Subir el proyecto a GitHub
 
-Creá un repositorio y subí esta carpeta.
+El proyecto ya está inicializado como repositorio Git con un commit. Creá un repositorio vacío en GitHub y conectalo:
+
+```bash
+git remote add origin https://github.com/TU-USUARIO/poroto-mayorista.git
+git push -u origin main
+```
 
 ### 2. Backend en Render
 

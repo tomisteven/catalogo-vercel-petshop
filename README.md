@@ -70,7 +70,7 @@ git push -u origin main
 1. Entrá a [Render](https://render.com) → **New** → **Blueprint**.
 2. Elegí el repositorio. Render detecta `render.yaml`.
 3. El plan **Starter** es el mínimo que permite disco persistente. El plan free no sirve para este sistema porque no conserva la base ni las fotos.
-4. Configurá `CORS_ORIGIN` con la URL de Netlify (la podés completar después del paso 3). Sin barra final.
+4. Configurá `CORS_ORIGIN` con la URL de Netlify (la podés completar después del paso 3). Sin barra final. Si todavía no tenés la URL de Netlify, poné `*` y actualizala más tarde.
    `PUBLIC_BASE_URL` casi nunca hace falta: Render usa automáticamente `RENDER_EXTERNAL_URL`. Solo ponela si usás un dominio propio.
 5. Deploy. Verificá que abra:
    `https://TU-API.onrender.com/api/health`

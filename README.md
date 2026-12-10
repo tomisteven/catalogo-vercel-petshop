@@ -17,13 +17,13 @@ Sistema interno para manejar el catálogo mayorista de **Poroto Petshop**: produ
 ## Arquitectura
 
 ```
-Netlify (frontend React/Vite)  ──HTTPS──▶  Render (API Node + SQLite + Chrome)
-                                             └── disco persistente /app/server/data
+Netlify o Vercel (frontend React/Vite)  ──HTTPS──▶  Render (API Node + SQLite + Chrome)
+                                                     └── disco persistente /app/server/data
 ```
 
-- **Netlify** sirve la app (rápido, CDN, HTTPS, PWA).
+- **Netlify o Vercel** sirven la app (CDN, HTTPS, PWA).
 - **Render** ejecuta la API, guarda la base, las fotos subidas, los pedidos y genera el PDF con Chrome.
-- Netlify solo no alcanza para este sistema porque necesitamos **base SQLite persistente, subida de archivos y Chrome headless** para el PDF.
+- Ninguno de los dos hostings estáticos puede correr este backend solo: necesitamos **base SQLite persistente, subida de archivos y Chrome headless** para el PDF.
 
 ## Requisitos
 
@@ -54,7 +54,9 @@ npm run dev
 - App: `http://localhost:5173`
 - API: `http://localhost:3001`
 
-## Deploy en Netlify + Render
+## Deploy en Netlify o Vercel + Render
+
+La app React se puede hostear en **Netlify o Vercel**. El backend (base, fotos, pedidos y PDF) va en **Render**.
 
 ### 1. Subir el proyecto a GitHub
 
@@ -104,6 +106,19 @@ netlify login
 netlify env:set VITE_API_BASE https://TU-API.onrender.com
 netlify deploy --build --prod
 ```
+
+### 3 bis. Frontend en Vercel (en lugar de Netlify)
+
+Vercel sirve la app React; el backend sigue en Render. Ya está `vercel.json` con build, carpeta `dist` y fallback de SPA.
+
+1. Entrá a [Vercel](https://vercel.com) → **Add New** → **Project** → importá el repo.
+2. Vercel detecta Vite; `vercel.json` define build y salida.
+3. En **Settings → Environment Variables** agregá:
+   - `VITE_API_BASE` = `https://TU-API.onrender.com` (sin barra final)
+4. Deploy. Copiá la URL de Vercel.
+5. En Render, poné esa URL en `CORS_ORIGIN` y reiniciá el backend.
+
+> Importante: en Vercel va **solo el frontend**. El backend actual no puede correr en Vercel tal cual porque necesita SQLite persistente, archivos y Chrome. Para un backend 100% Vercel hay que cambiar a una base Neon/Turso y generar el PDF en el navegador o con un servicio externo; no es el setup actual.
 
 ## Variables de entorno
 
